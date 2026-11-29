@@ -214,9 +214,12 @@ namespace SandstormModLauncher.Services
 
             {
                 step = "About problem report";
-                var settingsPage = new Views.Pages.SettingsPage { DataContext = vm };
-                var reportLink = settingsPage.FindName("reportProblemLink") as Button;
-                if (reportLink?.Command != vm.PrepareShareCommand) Fail("About does not open the report preview");
+                string previousPage = vm.Page;
+                vm.Page = "Settings";
+                await Pump(); Layout(); await Pump();
+                var reportLink = win.settingsPage.reportProblemLink;
+                if (reportLink.Command != vm.PrepareShareCommand || !reportLink.Command.CanExecute(null))
+                    Fail("About does not open the report preview");
                 else
                 {
                     const string marker = "About problem report fixture log";
@@ -231,6 +234,38 @@ namespace SandstormModLauncher.Services
                     vm.CancelShareCommand.Execute(null);
                     vm.ReportNote = "";
                 }
+                vm.Page = previousPage;
+            }
+
+            {
+                step = "Update notice from the version button";
+                var version = win.versionButton;
+                var download = win.updateAvailableButton;
+                if (version.Command != vm.CheckUpdatesCommand || download.Visibility != Visibility.Collapsed)
+                    Fail("incorrect initial update controls");
+
+                var newer = new UpdateInfo { Version = new Version(9, 8, 7), Tag = "v9.8.7" };
+                // The skipped-tag path offers the manual download even in an official build.
+                string skipped = state.Settings.SkippedUpdateTag;
+                state.Settings.SkippedUpdateTag = newer.Tag;
+                vm.LookupUpdate = () => newer;
+                await Do(version.Command, version.CommandParameter);
+                for (int k = 0; k < 100 && !vm.CheckUpdatesCommand.CanExecute(null); k++) await Task.Delay(25);
+                await Pump(); Layout(); await Pump();
+                if (download.Visibility != Visibility.Visible || download.Command != vm.OpenUpdatePageCommand ||
+                    !download.Command.CanExecute(null) || vm.Toast != F("{0} is available.", newer.Tag) ||
+                    win.updateAvailableLabel.ActualWidth <= 0)
+                    Fail("the available update did not show a notice and download link");
+
+                vm.LookupUpdate = () => new UpdateInfo { Version = new Version(0, 0, 0), Tag = "v0.0.0" };
+                await Do(version.Command, version.CommandParameter);
+                for (int k = 0; k < 100 && !vm.CheckUpdatesCommand.CanExecute(null); k++) await Task.Delay(25);
+                await Pump(); Layout(); await Pump();
+                if (download.Visibility != Visibility.Collapsed || vm.Toast != vm.UpdateStatus)
+                    Fail("the download link stayed visible after an up-to-date result");
+                vm.LookupUpdate = Updater.Check;
+                state.Settings.SkippedUpdateTag = skipped;
+                vm.Toast = null;
             }
 
             // Fixed first: the custom map in use is deleted after the setup was saved on it. The screen falls back to

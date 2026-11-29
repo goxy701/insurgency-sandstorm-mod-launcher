@@ -1,5 +1,6 @@
 **1.17.2**
 
+- The launcher shows available updates on the main screen when it opens or when you click the version number.
 - Report a problem in About now opens the report preview. Posting to GitHub fills in the issue form and copies the cleaned logs for pasting.
 
 **1.17.1**

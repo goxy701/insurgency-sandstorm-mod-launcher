@@ -19,10 +19,11 @@ namespace SandstormModLauncher.ViewModels
         public ICommand RestartToUpdateCommand { get; private set; }
         public ICommand OpenUpdatePageCommand { get; private set; }
         public ICommand ToggleOfflineCommand { get; private set; }
+        internal Func<UpdateInfo> LookupUpdate { private get; set; } = Updater.Check;
 
         private void InitUpdateCommands()
         {
-            CheckUpdatesCommand = new AsyncCommand(() => CheckForUpdates(), () => !updateBusy);
+            CheckUpdatesCommand = new AsyncCommand(() => CheckForUpdates(notify: true), () => !updateBusy && !launchRunning);
             RestartToUpdateCommand = new RelayCommand(() => App.RestartForUpdate(), () => updateReady && !launchRunning);
             OpenUpdatePageCommand = new RelayCommand(() => Open(updatePage), () => updatePage != null);
             ToggleOfflineCommand = new RelayCommand(() => OfflineMode = !OfflineMode);
@@ -54,7 +55,7 @@ namespace SandstormModLauncher.ViewModels
         /// <summary>What a click does: "Go offline" while online, "Go online" while offline.</summary>
         public string OfflineModeText => OfflineMode ? T("Go online") : T("Go offline");
 
-        /// <summary>What the version button does; it is the only update check left, and it works in offline mode too.</summary>
+        /// <summary>The version button checks on demand, including in offline mode.</summary>
         public string CheckUpdateTip => updateReady ? UpdateReadyTip
             : Updater.CanInstall ? T("Check for a new launcher version now. It is downloaded and installed for the next start.")
             : T("Check for a new launcher version now. This build reports updates but does not install them.");
@@ -92,16 +93,16 @@ namespace SandstormModLauncher.ViewModels
             if (last != default) UpdateStatus = F("Last checked {0}.", last.ToLocalTime().ToString("d MMM, HH:mm", CultureInfo.InvariantCulture));
         }
 
-        /// <summary>Looks for a new release, downloads it and puts it in place. Only ever run from the version button.</summary>
-        private async Task CheckForUpdates()
+        private async Task CheckForUpdates(bool notify = false)
         {
             if (updateBusy || launchRunning) return;
             updateBusy = true;
             CommandManager.InvalidateRequerySuggested();
             UpdateStatus = T("Checking for updates...");
+            if (notify) ShowToast(UpdateStatus);
             try
             {
-                var info = await Task.Run(() => Updater.Check());
+                var info = await Task.Run(LookupUpdate);
                 State.Settings.LastUpdateCheckUtc = DateTime.UtcNow;
                 SaveSettingsSoon();
                 if (lastCheckError != null) { AppLog.Info("Update check works again"); lastCheckError = null; }
@@ -115,13 +116,21 @@ namespace SandstormModLauncher.ViewModels
                 }
                 if (info.Version <= have && !rebuilt)
                 {
-                    if (!updateReady) UpdateStatus = F("Up to date (v{0}). Checked {1}.", have.ToString(3), DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture));
+                    updatePage = null;
+                    Raise(nameof(UpdateDownloadOnly));
+                    string installed = "v" + have.ToString(3);
+                    UpdateStatus = updateReady
+                        ? F("{0} is installed and starts the next time you open the launcher.", installed)
+                        : F("Up to date (v{0}). Checked {1}.", have.ToString(3), DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture));
+                    if (notify) ShowToast(UpdateStatus);
                     return;
                 }
                 string v = "v" + info.Version.ToString(3);
+                string available = F("{0} is available.", v);
+                ShowToast(available);
                 if (!Updater.CanInstall || string.Equals(info.Tag, State.Settings.SkippedUpdateTag, StringComparison.OrdinalIgnoreCase))
                 {
-                    SetDownloadOnly(info, F("{0} is available.", v));
+                    SetDownloadOnly(info, available);
                     return;
                 }
                 var result = await Task.Run(() => Updater.Install(info));
@@ -137,6 +146,7 @@ namespace SandstormModLauncher.ViewModels
                 }
                 if (result.SkipRelease) { State.Settings.SkippedUpdateTag = info.Tag; SaveSettingsSoon(); }
                 SetDownloadOnly(info, F("{0} is available but could not be installed here ({1}).", v, result.Error));
+                ShowToast(available);
             }
             catch (Exception ex)
             {
@@ -144,6 +154,7 @@ namespace SandstormModLauncher.ViewModels
                 if (ex.Message != lastCheckError) AppLog.Warn("Update check failed: " + ex.Message);
                 lastCheckError = ex.Message;
                 UpdateStatus = F("Could not check for updates: {0}", ex.Message);
+                if (notify) ShowToast(UpdateStatus);
             }
             finally
             {
@@ -157,7 +168,6 @@ namespace SandstormModLauncher.ViewModels
             updatePage = info.PageUrl ?? "https://github.com/" + Updater.Repo + "/releases/latest";
             UpdateStatus = status;
             Raise(nameof(UpdateDownloadOnly));
-            CommandManager.InvalidateRequerySuggested();
         }
     }
 }

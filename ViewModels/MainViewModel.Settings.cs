@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -458,7 +459,7 @@ namespace SandstormModLauncher.ViewModels
         // Report on GitHub: the player sees exactly what would be posted, then the browser opens the issue form
         // with the short report filled in and the full one on the clipboard. Nothing is sent until they press Submit there.
         private bool shareOpen;
-        private string shareShort = "", shareFull = "";
+        private string shareNote = "", shareShort = "", shareFull = "";
         public bool ShareReportOpen { get => shareOpen; set => Set(ref shareOpen, value); }
         public string ShareReportText { get => shareFull; private set => Set(ref shareFull, value ?? ""); }
         public ICommand PrepareShareCommand { get; private set; }
@@ -490,6 +491,7 @@ namespace SandstormModLauncher.ViewModels
                 DebugReport.Write("github", note, State, Monitor);   // the same moment, kept on this PC as well
                 DebugReport.BuildPublic(note, State, Monitor, out s, out f);
             });
+            shareNote = note;
             shareShort = s;
             ShareReportText = f;
             ShareReportOpen = true;
@@ -503,7 +505,7 @@ namespace SandstormModLauncher.ViewModels
             CommandManager.InvalidateRequerySuggested();
             try
             {
-                string note = ReportNote, s = shareShort, f = shareFull;
+                string note = shareNote, s = shareShort, f = shareFull;
                 string id = await Task.Run(() => DebugReport.Send(note, s, f));
                 ShareReportOpen = false;
                 ReportNote = "";
@@ -538,7 +540,17 @@ namespace SandstormModLauncher.ViewModels
                 ShowToast(F("Could not copy: {0}", ex.Message));
                 return;
             }
-            Open(DebugReport.IssueUrl(ReportNote, shareShort));
+            try
+            {
+                var url = DebugReport.IssueUrl(shareNote, shareShort);
+                using (Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })) { }
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn("Could not open GitHub issue form: " + ex.GetType().Name);
+                ShowToast(T("Could not open GitHub. The full report is on the clipboard."));
+                return;
+            }
             AppLog.Info("Problem report opened as a GitHub issue form (" + shareShort.Length + " + " + shareFull.Length + " chars)");
             ShareReportOpen = false;
             ReportNote = "";

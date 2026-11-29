@@ -305,7 +305,8 @@
                                 <Button DockPanel.Dock="Right" Content="Send a report..." Style="{StaticResource AccentButton}" Margin="8,0,0,0" Command="{Binding PrepareShareCommand}"
                                         ToolTip="Shows the report first. Nothing is sent until you press Send." />
                                 <Button DockPanel.Dock="Right" Content="Save report" Margin="8,0,0,0" Command="{Binding SaveReportCommand}" />
-                                <TextBox Text="{Binding ReportNote, UpdateSourceTrigger=PropertyChanged}" Tag="What happened? (optional)" />
+                                <TextBox Text="{Binding ReportNote, UpdateSourceTrigger=PropertyChanged}" Tag="What happened? (optional)"
+                                         IsReadOnly="{Binding ShareReportOpen}" />
                             </DockPanel>
                             <TextBlock Style="{StaticResource Mute}" Margin="0,6,0,0" TextWrapping="Wrap"
                                        Text="Save report keeps logs on this PC. Send a report shows a cleaned report first (no names, IDs or screenshots); nothing leaves your PC until you press Send." />
