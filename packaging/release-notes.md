@@ -1,3 +1,9 @@
+**1.17.3**
+
+- Local Checkpoint has a timed respawn setup in Play → Rules. The wave count and delay can be adjusted under Respawning.
+- Entering a valid mod.io code turns on mods for servers started with launcher settings. The Mods card explains missing startup options and how to accept mod.io terms.
+- Cleaned reports include dedicated-server mod.io status, error codes and mod counts.
+
 **1.17.2**
 
 - The launcher shows available updates on the main screen when it opens or when you click the version number.

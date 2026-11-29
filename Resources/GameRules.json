@@ -1466,21 +1466,21 @@
   {
    "key": "bForceSoloWaves",
    "label": "Force solo wave rules",
-   "cat": "Enemy forces",
+   "cat": "Respawning",
    "desc": "Use the solo reinforcement wave rules even with several players.",
    "type": "bool"
   },
   {
    "key": "bSupportsSoloWaves",
    "label": "Solo waves enabled",
-   "cat": "Enemy forces",
+   "cat": "Respawning",
    "desc": "This mode uses separate reinforcement waves for solo play.",
    "type": "bool"
   },
   {
    "key": "SoloWaves",
    "label": "Solo reinforcement waves",
-   "cat": "Tickets & waves",
+   "cat": "Respawning",
    "desc": "Respawn waves you get when playing solo (your tickets).",
    "type": "int",
    "min": 0,
@@ -1490,7 +1490,7 @@
   {
    "key": "SoloWaveIncrementOnObjectiveCapture",
    "label": "Waves gained per capture (solo)",
-   "cat": "Tickets & waves",
+   "cat": "Respawning",
    "desc": "Extra solo waves awarded for each captured objective.",
    "type": "int",
    "min": 0,
@@ -1500,7 +1500,7 @@
   {
    "key": "SoloReinforcementTime",
    "label": "Solo reinforcement time",
-   "cat": "Tickets & waves",
+   "cat": "Respawning",
    "desc": "Seconds before a solo reinforcement wave arrives.",
    "type": "int",
    "min": 0,

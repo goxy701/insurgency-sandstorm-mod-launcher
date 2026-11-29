@@ -465,10 +465,12 @@ namespace SandstormModLauncher.Services
             Verdict("already mounted", new[] { working[0], ts + "19:000][140]LogModioGame: ModSubsystem: OnModActivatedFromCloud: Mod ISMCmod[150867] is mounted and up-to-date. Not remounting." }, true, false, ModVerdict.Loaded, "1 mod");
             Verdict("logged in by the log, nothing came", never.Concat(new[] { ts + "30:000][  0]LogModioGame: ModSubsystem: User authentication successful" }).ToArray(), true, false, ModVerdict.NoMods);
             Verdict("refused, with a code", never.Concat(new[] { ts + "30:000][  0]LogModioGame: ModSubsystem: User authentication failed with error: 11007, message Invalid token" }).ToArray(), true, false, ModVerdict.LoginFailed, "11007");
-            Verdict("terms not accepted", never.Concat(new[] { ts + "30:000][  0]LogModioGame: ModSubsystem: User authentication failed (Terms of Use): Terms not accepted" }).ToArray(), true, false, ModVerdict.LoginFailed, "Terms not accepted");
+            Verdict("terms not accepted", never.Concat(new[] { ts + "30:000][  0]LogModioGame: ModSubsystem: User authentication failed (Terms of Use): Terms not accepted" }).ToArray(), true, false, ModVerdict.LoginFailed, "accept its terms");
             // A wrong or used security code: mod.io's answer in the SDK's own line (seen live with -SecurityCode=00000).
             string refused = ts + "55:328][  0]LogModio: [06:15:54:794ms][Error][Http] Non 200-204 response received: {\"error\":{\"code\":401,\"error_ref\":11014,\"message\":\"Authorization failed. Invalid security code.\"}}";
             Verdict("security code refused", never.Take(2).Concat(new[] { refused }).Concat(never.Skip(2)).ToArray(), true, false, ModVerdict.LoginFailed, "Invalid security code");
+            if (ServerModCheck.Parse(new[] { refused }, true).LoginErrorCode != "11014") fail("server mods: the mod.io failure code was lost");
+            Verdict("previous run rejected login", new[] { refused }.Concat(never).ToArray(), true, false, ModVerdict.NoLogin);
             Verdict("old code refused, saved login loaded the mods", working.Concat(new[] { refused }).ToArray(), true, false, ModVerdict.Loaded);
             Verdict("old code refused first, then the mods mounted", never.Take(2).Concat(new[] { refused }).Concat(working.Skip(4)).ToArray(), true, false, ModVerdict.Loaded, "2 mods");
             Verdict("another mod.io error is not a refused login", never.Concat(new[] { ts + "56:000][  0]LogModio: [06:15:55:000ms][Error][Http] Non 200-204 response received: {\"error\":{\"code\":404,\"error_ref\":15022,\"message\":\"Mod not found.\"}}" }).ToArray(), true, false, ModVerdict.NoLogin);

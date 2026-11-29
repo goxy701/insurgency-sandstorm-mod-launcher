@@ -68,8 +68,9 @@ namespace SandstormModLauncher.Game
         { "RoundTime", "RoundLimit", "WinLimit", "InitialSupply", "MinimumPlayers", "MinimumPlayersInProgress", "SwitchTeamsEveryRound",
           "AutobalanceRoundEndThreshold", "BotQuota", "bBots", "bKillFeed", "bKillFeedSpectator", "bAllowThirdPersonSpectate", "bAllowDeathCamera" };
 
-        /// <summary>Settings the game only reads when bots are first added, so they need a fresh game start.</summary>
-        public static readonly HashSet<string> RestartOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "FriendlyBotQuota" };
+        /// <summary>Settings used to initialize bots and solo waves before live rules can be sent.</summary>
+        public static readonly HashSet<string> RestartOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "FriendlyBotQuota", "bForceSoloWaves", "SoloWaves", "SoloReinforcementTime" };
 
         /// <summary>Game.ini part of the restart key with the player's own Game.ini rules (the launcher writes no rules then).</summary>
         public const string OwnRulesPart = "own=1;";

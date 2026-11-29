@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using SandstormModLauncher.Core;
 using static SandstormModLauncher.Core.Loc;
 
 namespace SandstormModLauncher.Game
@@ -30,7 +32,9 @@ namespace SandstormModLauncher.Game
     public sealed class ServerModStatus
     {
         public bool Initialized, LoggedIn, ManagerEnabled, ListPublishedEmpty;
+        public bool TermsNotAccepted;
         public string LoginError;
+        public string LoginErrorCode;
         public List<string> Added = new List<string>();
         public int Mounted;
         public ModVerdict Verdict;
@@ -46,7 +50,10 @@ namespace SandstormModLauncher.Game
                 {
                     case ModVerdict.Loaded: return Mounted == 1 ? T("The server loaded 1 mod.") : F("The server loaded {0} mods.", Mounted);
                     case ModVerdict.Downloading: return Added.Count == 1 ? T("The server is downloading 1 mod...") : F("The server is downloading {0} mods...", Added.Count);
-                    case ModVerdict.LoginFailed: return F("mod.io did not log the server in ({0}). Send a new security code (Mods card) and start the server with it.", LoginError);
+                    case ModVerdict.LoginFailed:
+                        return TermsNotAccepted
+                            ? T("Sign in to mod.io with the server's account and accept its terms. Then send a new code and restart the server.")
+                            : F("mod.io did not log the server in ({0}). Send a new security code (Mods card) and start the server with it.", LoginError);
                     case ModVerdict.NoLogin:
                         return Account?.Expired == true
                             ? T("The server started without mods: its mod.io login has expired. Send a new security code (Mods card) and start the server with it.")
@@ -72,20 +79,48 @@ namespace SandstormModLauncher.Game
     public static class ServerModCheck
     {
         private static readonly Regex Added = new Regex(@"ModSubsystem: Mod added, id: (?<id>\d+)", RegexOptions.Compiled);
-        private static readonly Regex Failed = new Regex(@"ModSubsystem: User authentication failed(?: \(Terms of Use\))?(?: with error: (?<code>-?\d+), message)?[: ]*(?<msg>.*)$", RegexOptions.Compiled);
+        private static readonly Regex Failed = new Regex(@"ModSubsystem: User authentication failed(?<terms> \(Terms of Use\))?(?: with error: (?<code>-?\d+), message)?[: ]*(?<msg>.*)$", RegexOptions.Compiled);
         private static readonly Regex Mount = new Regex(@"INSModioGame: MountMod: \S+ in |ModSubsystem: OnModActivatedFromCloud: Mod .* is mounted and up-to-date", RegexOptions.Compiled);
         /// <summary>mod.io's own answer to a refused login (a wrong or used security code) in the SDK's log line; no ModSubsystem line comes with it.</summary>
         private static readonly Regex HttpRefused = new Regex(@"LogModio: .*Non 200-204 response received: .*""code"":401.*""message"":""(?<msg>[^""]*)""", RegexOptions.Compiled);
+        private static readonly Regex ErrorReference = new Regex(@"""error_ref""\s*:\s*(\d+)", RegexOptions.Compiled);
+
+        public static ServerModStatus ReadLog(string path, bool modsOn, bool justStarted = false, ServerModioAccount account = null)
+        {
+            try
+            {
+                if (File.Exists(path))
+                    using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var reader = new StreamReader(stream))
+                        return Parse(ModLines(reader), modsOn, justStarted, account);
+            }
+            catch (Exception ex) { AppLog.Warn("Server log for the mod check: " + ex.Message); }
+            return Parse(null, modsOn, justStarted, account);
+        }
+
+        private static IEnumerable<string> ModLines(TextReader reader)
+        {
+            string line;
+            while ((line = reader.ReadLine()) != null)
+                if (line.IndexOf("Mod", StringComparison.Ordinal) >= 0 || line.StartsWith("Log file open", StringComparison.Ordinal)) yield return line;
+        }
 
         public static ServerModStatus Parse(IEnumerable<string> lines, bool modsOn, bool justStarted = false, ServerModioAccount account = null)
         {
             var st = new ServerModStatus { Account = account };
-            var all = (lines ?? Enumerable.Empty<string>()).ToList();
-            int from = all.FindLastIndex(l => l.StartsWith("Log file open", StringComparison.Ordinal));
-            foreach (var l in from >= 0 ? all.Skip(from) : all)
+            bool sawLines = false;
+            foreach (var l in lines ?? Enumerable.Empty<string>())
             {
-                if (l.IndexOf("ModSubsystem: mod.io initialization complete", StringComparison.Ordinal) >= 0) st.Initialized = true;
-                else if (l.IndexOf("ModSubsystem: User authentication successful", StringComparison.Ordinal) >= 0) { st.LoggedIn = true; st.LoginError = null; }
+                sawLines = true;
+                if (l.StartsWith("Log file open", StringComparison.Ordinal)) st = new ServerModStatus { Account = account };
+                else if (l.IndexOf("ModSubsystem: mod.io initialization complete", StringComparison.Ordinal) >= 0) st.Initialized = true;
+                else if (l.IndexOf("ModSubsystem: User authentication successful", StringComparison.Ordinal) >= 0)
+                {
+                    st.LoggedIn = true;
+                    st.LoginError = null;
+                    st.LoginErrorCode = null;
+                    st.TermsNotAccepted = false;
+                }
                 else if (l.IndexOf("ModSubsystem: ModManager enabled", StringComparison.Ordinal) >= 0) st.ManagerEnabled = true;
                 else if (l.IndexOf("Empty session setting ModList", StringComparison.Ordinal) >= 0) st.ListPublishedEmpty = true;
                 else
@@ -94,13 +129,21 @@ namespace SandstormModLauncher.Game
                     if (f.Success)
                     {
                         string code = f.Groups["code"].Value, msg = f.Groups["msg"].Value.Trim();
+                        st.LoginErrorCode = code;
+                        st.TermsNotAccepted = f.Groups["terms"].Success;
                         st.LoginError = (code.Length > 0 ? "error " + code : "") + (msg.Length > 0 ? (code.Length > 0 ? ": " : "") + msg : "");
                         if (st.LoginError.Length == 0) st.LoginError = T("no reason given");
                         st.LoggedIn = false;
                         continue;
                     }
                     var h = HttpRefused.Match(l);
-                    if (h.Success && !st.LoggedIn) { st.LoginError = h.Groups["msg"].Value.Trim().Length > 0 ? h.Groups["msg"].Value.Trim() : "HTTP 401"; continue; }
+                    if (h.Success && !st.LoggedIn)
+                    {
+                        string message = h.Groups["msg"].Value.Trim();
+                        st.LoginError = message.Length > 0 ? message : "HTTP 401";
+                        st.LoginErrorCode = ErrorReference.Match(l).Groups[1].Value;
+                        continue;
+                    }
                     var a = Added.Match(l);
                     if (a.Success) { if (!st.Added.Contains(a.Groups["id"].Value)) st.Added.Add(a.Groups["id"].Value); }
                     else if (Mount.IsMatch(l)) st.Mounted++;
@@ -114,7 +157,7 @@ namespace SandstormModLauncher.Game
             else if (st.Added.Count > 0) st.Verdict = ModVerdict.Downloading;
             else if (justStarted) st.Verdict = ModVerdict.Waiting;
             else if (st.ListPublishedEmpty) st.Verdict = loggedIn ? ModVerdict.NoMods : ModVerdict.NoLogin;
-            else if (st.Initialized || all.Count > 0) st.Verdict = ModVerdict.Unknown;
+            else if (sawLines) st.Verdict = ModVerdict.Unknown;
             else st.Verdict = ModVerdict.Waiting;
             return st;
         }

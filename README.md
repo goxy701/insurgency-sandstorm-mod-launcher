@@ -35,6 +35,8 @@ Needs Windows 10/11, Insurgency: Sandstorm and .NET Framework 4.8 (in Windows 10
 
 ## How it works
 
+For local Checkpoint, pick a Checkpoint scenario and open **Play → Rules → Set up timed respawns**. This gives you five solo waves with a five-second wait. You can change the wave count and delay under **Respawning**. If the game is already open, restart it when the launcher asks so the new waves are ready when the match starts.
+
 1. Rule changes go to `Game.ini` while the game is closed (backed up first), one line per key.
 2. The game is started if needed; the launcher follows its log to the main menu.
 3. `open <map>?...` is sent through the game's RCON (127.0.0.1 only, random password), as a `defer` console command. The game confirms the load in its log. Nothing is typed.
@@ -62,7 +64,7 @@ Already have a .bat? Switch on "Start with my own options" and paste its options
 
 Running, the page lists players (kick, ban, unban, chat, timed messages, restart round, any admin command). It also shows the join address, ports to forward and the Windows Firewall state, and says whether the server loaded its mods.
 
-Mods (game update 1.20+): the server needs its own mod.io account, separate from the one you play with. Enter its e-mail on the Mods card, press Send code, type the 5-digit code and start the server: it logs in once (`-SecurityCode=<code>`, later starts use `-SecurityCode=none`) and loads the mods that account is subscribed to. Subscribe subscribes it to the mod list; Import Mods.txt fills the list from an old Mods.txt. Mods.txt and the access token are no longer read by the server.
+Mods (game update 1.20+): sign in to mod.io on the web with the server's separate account and accept the terms. In **Server → Mods**, enter that account's email, click **Send code**, paste the five digits, then start or restart the server. Pasting a valid code turns on mods when the launcher manages startup. If you use your own startup options, include `-Mods`. Once the server is logged in, add the mod IDs, click **Subscribe**, then restart to load them. For a remote server, sign in on the machine that runs it.
 
 A server on another PC: switch to "On another PC (RCON)" and enter address, port and password.
 

@@ -22,6 +22,7 @@ namespace SandstormModLauncher.ViewModels
         public ICommand ResetModeCommand { get; private set; }
         public ICommand ResetAllRulesCommand { get; private set; }
         public ICommand InsertSectionCommand { get; private set; }
+        public ICommand CheckpointRespawnsCommand { get; private set; }
         public ICommand PlayTabCommand { get; private set; }
         public ICommand ResetSetupCommand { get; private set; }
         private ModeDef rulesMode;
@@ -44,6 +45,8 @@ namespace SandstormModLauncher.ViewModels
             ResetModeCommand = new AsyncCommand(ResetMode, () => rulesMode != null && Profile.Rules.ContainsKey(rulesMode.Cls));
             ResetAllRulesCommand = new AsyncCommand(ResetAllRules, () => Profile.Rules.Count > 0);
             InsertSectionCommand = new RelayCommand(p => InsertMutatorSection(p as string));
+            CheckpointRespawnsCommand = new RelayCommand(ApplyCheckpointRespawns, () => ShowCheckpointRespawns && !OwnRules && !PlaysOnServer &&
+                string.IsNullOrWhiteSpace(GameModeOverride));
             PlayTabCommand = new RelayCommand(p => { Page = "Play"; PlayTab = p as string ?? "Map"; });
             ResetSetupCommand = new AsyncCommand(ResetSetup);
         }
@@ -88,6 +91,22 @@ namespace SandstormModLauncher.ViewModels
         }
 
         public string RulesModeTitle => rulesMode == null ? "" : T(rulesMode.Name);
+        public bool ShowCheckpointRespawns => rulesMode?.Cls == "INSCheckpointGameMode";
+
+        private void ApplyCheckpointRespawns()
+        {
+            string mode = rulesMode.Cls;
+            var rules = State.Rules;
+            SetupEngine.SetRule(Profile, rules, mode, "bSupportsSoloWaves", "True");
+            SetupEngine.SetRule(Profile, rules, mode, "bForceSoloWaves", "True");
+            SetupEngine.SetRule(Profile, rules, mode, "SoloWaves", "5");
+            SetupEngine.SetRule(Profile, rules, mode, "SoloReinforcementTime", "5");
+            ProfileChanged();
+            RefreshRuleItems();
+            RuleSearch = "";
+            RuleCategory = RuleCategories.FirstOrDefault(c => c.Name == "Respawning");
+            ShowToast(T("Checkpoint respawn waves set to five with a five-second wait."));
+        }
 
         private void BuildRuleItems()
         {
@@ -97,7 +116,7 @@ namespace SandstormModLauncher.ViewModels
                 // No rules to list: no categories either (they stayed, in the language picked before, 2026-10-02 audit).
                 RuleCategories.Clear();
                 ruleCategory = null;
-                Raise(nameof(RuleCategory));
+                RaiseMany(nameof(RuleCategory), nameof(ShowCheckpointRespawns));
                 UpdateCategoryCounts();
                 return;
             }
@@ -145,7 +164,7 @@ namespace SandstormModLauncher.ViewModels
                 return r.Category == ruleCategory.Name;
             };
             UpdateCategoryCounts();
-            RaiseMany(nameof(RuleItemsView), nameof(RuleCategory), nameof(RulesModeTitle));
+            RaiseMany(nameof(RuleItemsView), nameof(RuleCategory), nameof(RulesModeTitle), nameof(ShowCheckpointRespawns));
         }
 
         private void RefreshRuleItems()

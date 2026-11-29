@@ -191,6 +191,24 @@ namespace SandstormModLauncher.Services
             }
             if (repeats > 0) game.Add("    (same line " + repeats + " more times)");
             foreach (var l in game.Skip(Math.Max(0, game.Count - 80))) full.AppendLine(Cut(l, 300));
+            var settings = state?.Settings;
+            if (settings?.ServerRemote == true)
+                full.AppendLine().AppendLine("== dedicated server mod.io").AppendLine("Remote server selected. Its log is on the server host.");
+            else if (settings != null)
+            {
+                var server = AppPaths.TestRun ? ServerInstall.At(settings.ServerDirOverride) : ServerInstall.Detect(settings.ServerDirOverride);
+                if (File.Exists(server.LogPath))
+                {
+                    bool modsOn = settings.ServerUseOwnArgs ? ServerArgs.Has(ServerArgs.Clean(settings.ServerOwnArgs), "Mods") : settings.ServerModsEnabled;
+                    var mods = ServerModCheck.ReadLog(server.LogPath, modsOn);
+                    full.AppendLine().AppendLine("== dedicated server mod.io");
+                    full.AppendLine($"Server build: {server.BuildId}");
+                    full.AppendLine($"Mods requested in launcher: {modsOn}, SDK initialized: {mods.Initialized}, authenticated in log: {mods.LoggedIn}");
+                    full.AppendLine($"Authentication rejected: {mods.LoginError != null}, empty session mod list: {mods.ListPublishedEmpty}");
+                    if (!string.IsNullOrEmpty(mods.LoginErrorCode)) full.AppendLine("Authentication error code: " + mods.LoginErrorCode);
+                    full.AppendLine($"Mods queued: {mods.Added.Count}, mounted: {mods.Mounted}");
+                }
+            }
             fullText = full.ToString();
         }
 

@@ -321,8 +321,8 @@ namespace SandstormModLauncher.ViewModels
             ImportServerBatCommand = new RelayCommand(ImportServerBat, () => !serverBusy);
             SendModioCodeCommand = new AsyncCommand(SendModioCode, () => !modioBusy && !OfflineMode && ServerModio.IsEmail(State.Settings.ServerModioEmail));
             ImportModsTxtCommand = new RelayCommand(ImportModsTxt);
-            SubscribeServerModsCommand = new AsyncCommand(SubscribeServerMods, () => !modioBusy && !OfflineMode && serverAccount.LoggedIn);
-            UnsubscribeOtherModsCommand = new AsyncCommand(UnsubscribeOtherMods, () => !modioBusy && !OfflineMode && serverAccount.LoggedIn && otherSubs.Count > 0);
+            SubscribeServerModsCommand = new AsyncCommand(SubscribeServerMods, () => !modioBusy && !OfflineMode && serverAccount.LoggedIn && !serverAccount.SameAsGame);
+            UnsubscribeOtherModsCommand = new AsyncCommand(UnsubscribeOtherMods, () => !modioBusy && !OfflineMode && serverAccount.LoggedIn && !serverAccount.SameAsGame && otherSubs.Count > 0);
             OpenModioCommand = new RelayCommand(() => Open("https://mod.io/g/insurgencysandstorm"));
         }
 
@@ -343,7 +343,7 @@ namespace SandstormModLauncher.ViewModels
                            || acc.ExpiresUtc != serverAccount.ExpiresUtc || acc.UserName != serverAccount.UserName;
             serverAccount = acc;
             if (!changed) return;
-            RaiseMany(nameof(ModioAccountText), nameof(ModioAccountKind), nameof(ServerModsOn));
+            RaiseMany(nameof(ModioAccountText), nameof(ModioAccountKind), nameof(ServerModsOn), nameof(ModioCodeHint));
             UpdateServerPlan();
             CommandManager.InvalidateRequerySuggested();
         }
@@ -361,7 +361,9 @@ namespace SandstormModLauncher.ViewModels
                     text += " · " + (a.Subscriptions.Count == 1 ? T("subscribed to 1 mod") : F("subscribed to {0} mods", a.Subscriptions.Count));
                     return a.SameAsGame ? text + "\n" + T("This is the account your game uses: mod.io gives the server nothing that way. Log it in with an account of its own.") : text;
                 }
-                if (ServerModio.CleanCode(State.Settings.ServerModioCode) != null) return T("A code is waiting: the server logs in with it when it starts next.");
+                if (ServerModio.CleanCode(State.Settings.ServerModioCode) != null)
+                    return ServerModsOn ? T("A code is waiting: the server logs in with it when it starts next.")
+                                        : T("A code is waiting. Turn on server mods before starting.");
                 return a.Expired ? T("The login has expired: send a new code.") : T("Not logged in yet.");
             }
         }
@@ -383,6 +385,12 @@ namespace SandstormModLauncher.ViewModels
             set
             {
                 State.Settings.ServerModioCode = (value ?? "").Trim();
+                if (!ServerRemote && !State.Settings.ServerUseOwnArgs && !ServerModsEnabled &&
+                    ServerModio.CleanCode(State.Settings.ServerModioCode) != null)
+                {
+                    State.Settings.ServerModsEnabled = true;
+                    Raise(nameof(ServerModsEnabled));
+                }
                 RaiseMany(nameof(ServerModioCode), nameof(ModioCodeHint), nameof(ModioAccountText), nameof(ModioAccountKind));
                 SaveSettingsSoon();
                 UpdateServerPlan();
@@ -391,6 +399,8 @@ namespace SandstormModLauncher.ViewModels
 
         public string ModioCodeHint => string.IsNullOrWhiteSpace(State.Settings.ServerModioCode) ? ""
             : ServerModio.CleanCode(State.Settings.ServerModioCode) == null ? T("A code is 5 digits.")
+            : !ServerModsOn && State.Settings.ServerUseOwnArgs ? T("Add -Mods to your startup options before starting with this code.")
+            : !ServerModsOn ? T("Turn on Load mods on the server before starting with this code.")
             : T("Start the server now: it logs in with the code, and the code is used up.");
 
         public bool ModioBusy { get => modioBusy; private set { if (Set(ref modioBusy, value)) CommandManager.InvalidateRequerySuggested(); } }
@@ -556,7 +566,7 @@ namespace SandstormModLauncher.ViewModels
             var account = serverAccount;
             var st = await Task.Run(() => Server.ModStatus(on, just, account));
             if (st.Verdict != lastModVerdict && (st.Verdict == ModVerdict.NoLogin || st.Verdict == ModVerdict.LoginFailed || st.Verdict == ModVerdict.NoMods))
-                AppLog.Warn("Server mods: " + st.Verdict + (st.LoginError != null ? " (" + st.LoginError + ")" : ""));
+                AppLog.Warn("Server mods: " + st.Verdict);
             lastModVerdict = st.Verdict;
             ServerModText = on || !automatic ? st.Text : "";
             ServerModKind = st.Verdict == ModVerdict.Loaded ? "Match" : st.Verdict == ModVerdict.NoLogin || st.Verdict == ModVerdict.LoginFailed || st.Verdict == ModVerdict.NoMods ? "Bad"

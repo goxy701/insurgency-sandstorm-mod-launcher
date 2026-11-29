@@ -318,7 +318,7 @@ namespace SandstormModLauncher.ViewModels
             if (serverPlan != null) foreach (var w in serverPlan.Warnings.Distinct()) ServerWarnings.Add(w);
             RaiseMany(nameof(ServerCommandLine), nameof(ServerPlanError), nameof(ServerMatchSummary), nameof(ServerMatchMods), nameof(CanStartServer),
                       nameof(ServerPortsText), nameof(ServerJoinCommand), nameof(ServerJoinText), nameof(ServerInternetText), nameof(ServerModsOn),
-                      nameof(ModioAccountKind), nameof(ServerModsListText));
+                      nameof(ModioAccountText), nameof(ModioAccountKind), nameof(ModioCodeHint), nameof(ServerModsListText));
             RaiseMainAction();
         }
 

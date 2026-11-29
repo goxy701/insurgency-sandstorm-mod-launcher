@@ -129,23 +129,8 @@ namespace SandstormModLauncher.Game
         }
 
         /// <summary>What the running server's own log says about its mods.</summary>
-        public ServerModStatus ModStatus(bool modsOn, bool justStarted, ServerModioAccount account)
-        {
-            var inst = install();
-            var lines = new List<string>();
-            try
-            {
-                if (inst.LogPath != null && File.Exists(inst.LogPath))
-                    using (var fs = new FileStream(inst.LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                    using (var r = new StreamReader(fs))
-                    {
-                        string l;
-                        while ((l = r.ReadLine()) != null) if (l.IndexOf("Mod", StringComparison.Ordinal) >= 0 || l.StartsWith("Log file open", StringComparison.Ordinal)) lines.Add(l);
-                    }
-            }
-            catch (Exception ex) { AppLog.Warn("Server log for the mod check: " + ex.Message); }
-            return ServerModCheck.Parse(lines, modsOn, justStarted, account);
-        }
+        public ServerModStatus ModStatus(bool modsOn, bool justStarted, ServerModioAccount account) =>
+            ServerModCheck.ReadLog(install().LogPath, modsOn, justStarted, account);
 
         private static void WriteIfChanged(string path, string text)
         {

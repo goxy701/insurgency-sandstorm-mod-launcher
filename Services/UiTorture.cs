@@ -268,6 +268,28 @@ namespace SandstormModLauncher.Services
                 vm.Toast = null;
             }
 
+            {
+                step = "server security code with mods initially off";
+                var previous = (vm.ServerModsEnabled, vm.ServerUseOwnArgs, vm.ServerModioCode);
+                vm.ServerUseOwnArgs = false;
+                vm.ServerModioCode = "";
+                vm.ServerModsEnabled = false;
+                vm.ServerModioCode = "1234";
+                if (vm.ServerModsEnabled) Fail("an incomplete code turned on server mods");
+                vm.ServerModioCode = "12345";
+                if (!vm.ServerModsEnabled || !vm.ServerCommandLine.Contains("-Mods") ||
+                    !vm.ServerCommandLine.Contains("-SecurityCode=<code>"))
+                    Fail("the managed server ignores a valid code when mods start off");
+                vm.ServerModioCode = "";
+                vm.ServerModsEnabled = false;
+                vm.ServerUseOwnArgs = true;
+                vm.ServerModioCode = "12345";
+                if (vm.ServerModsEnabled) Fail("entering a code changed a custom server's mod settings");
+                vm.ServerUseOwnArgs = previous.ServerUseOwnArgs;
+                vm.ServerModioCode = previous.ServerModioCode;
+                vm.ServerModsEnabled = previous.ServerModsEnabled;
+            }
+
             // Fixed first: the custom map in use is deleted after the setup was saved on it. The screen falls back to
             // another map, and the bar has to say the setup changed (it did not, 2026-09-29).
             {
@@ -328,6 +350,35 @@ namespace SandstormModLauncher.Services
                     await Do(vm.StepCommand, "Teammates:-1");
                     if (vm.Teammates != 31) Fail("one less than 32 AI teammates shows " + vm.Teammates);
                     Check(vm, state, Fail);
+
+                    step = "local Checkpoint timed respawns";
+                    var previous = (vm.Hardcore, vm.OwnRules, vm.PlayTarget);
+                    vm.Hardcore = false;
+                    vm.OwnRules = false;
+                    vm.PlayTarget = "Local";
+                    const string checkpoint = "INSCheckpointGameMode";
+                    var originalRules = vm.Profile.Rules.TryGetValue(checkpoint, out var modeRules)
+                        ? new Dictionary<string, string>(modeRules, StringComparer.OrdinalIgnoreCase) : null;
+                    SetupEngine.SetRule(vm.Profile, db, checkpoint, "RoundTime", "600");
+                    string before = LaunchPlanner.RestartKeyFor(vm.Profile, db);
+                    if (!vm.CheckpointRespawnsCommand.CanExecute(null)) Fail("Checkpoint does not offer timed respawns");
+                    await Do(vm.CheckpointRespawnsCommand, null);
+                    var plan = LaunchPlanner.Build(vm.Profile, state);
+                    if (!plan.GameIniBlock.Contains("bForceSoloWaves=True") || !plan.GameIniBlock.Contains("SoloWaves=5") ||
+                        !plan.GameIniBlock.Contains("SoloReinforcementTime=5") || !plan.GameIniBlock.Contains("RoundTime=600") ||
+                        plan.RestartKey == before || vm.RuleCategory?.Name != "Respawning")
+                        Fail("the action did not write just the respawn settings and request a fresh game start");
+                    vm.Hardcore = true;
+                    if (vm.CheckpointRespawnsCommand.CanExecute(null)) Fail("Hardcore offers standard Checkpoint respawns");
+                    vm.Hardcore = false;
+                    vm.OwnRules = true;
+                    if (vm.CheckpointRespawnsCommand.CanExecute(null)) Fail("the action is enabled with custom Game.ini rules");
+                    if (originalRules == null) vm.Profile.Rules.Remove(checkpoint);
+                    else vm.Profile.Rules[checkpoint] = originalRules;
+                    vm.PlayTarget = previous.PlayTarget;
+                    vm.OwnRules = previous.OwnRules;
+                    vm.Hardcore = !previous.Hardcore;
+                    vm.Hardcore = previous.Hardcore;
                 }
 
                 // Text typed but not confirmed (the box still has the focus) is taken before F5 launches and before the

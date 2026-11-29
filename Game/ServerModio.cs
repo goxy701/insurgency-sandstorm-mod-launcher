@@ -46,7 +46,7 @@ namespace SandstormModLauncher.Game
         public const string SubscriptionsUrl = "https://mod.io/g/insurgencysandstorm/library";
 
         private static readonly Regex Email = new Regex(@"^[^@\s""]+@[^@\s""]+\.[^@\s""]+$", RegexOptions.Compiled);
-        private static readonly Regex Code = new Regex(@"^\d{5}$", RegexOptions.Compiled);
+        private static readonly Regex Code = new Regex(@"^[0-9]{5}$", RegexOptions.Compiled);
 
         public static string UserDataDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "mod.io", GameId);
 

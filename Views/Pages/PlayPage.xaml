@@ -573,9 +573,15 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <Border Background="{StaticResource InfoBg}" BorderBrush="{StaticResource InfoBorder}" BorderThickness="0,0,0,1" CornerRadius="8,8,0,0" Padding="14,8">
-                            <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource InfoFg}">
-                                <Run Text="Settings for the" /> <Run Text="{Binding RulesModeTitle, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="mode. Gold marks values you changed. Bots and enemies are on the Squad tab." />
-                            </TextBlock>
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource InfoFg}">
+                                    <Run Text="Settings for the" /> <Run Text="{Binding RulesModeTitle, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="mode. Gold marks values you changed. Bots and enemies are on the Squad tab." />
+                                </TextBlock>
+                                <Button Content="Set up timed respawns" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                        Command="{Binding CheckpointRespawnsCommand}" Visibility="{Binding ShowCheckpointRespawns, Converter={StaticResource Vis}}"
+                                        ToolTipService.ShowOnDisabled="True"
+                                        ToolTip="For local Checkpoint with launcher rules. Sets five respawn waves and a five-second wait." />
+                            </StackPanel>
                         </Border>
                         <ListBox Grid.Row="1" Style="{StaticResource PlainList}" ItemsSource="{Binding RuleItemsView}" Margin="0,0,0,6"
                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" VirtualizingPanel.ScrollUnit="Pixel"

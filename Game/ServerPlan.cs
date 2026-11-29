@@ -483,6 +483,9 @@ namespace SandstormModLauncher.Game
             var badMods = new List<string>();
             var mods = ModIds(s.ServerMods, badMods);
             foreach (var b in badMods) plan.Warnings.Add(F("Not a mod.io mod id (a number), left out of the mods: {0}", b));
+            string code = ServerModio.CleanCode(s.ServerModioCode);
+            if (!s.ServerModsEnabled && code != null)
+                plan.Warnings.Add(T("Turn on Load mods on the server before starting with this code."));
             if (s.ServerModsEnabled)
             {
                 foreach (var id in plan.MatchModIds) if (!mods.Contains(id)) mods.Add(id);
@@ -490,7 +493,6 @@ namespace SandstormModLauncher.Game
                 plan.Args.Add("-Mods");
                 // Since game update 1.20 the server logs in to mod.io with a code e-mailed to its own account, once; later starts
                 // use the saved login (the official guide's -SecurityCode=none).
-                string code = ServerModio.CleanCode(s.ServerModioCode);
                 plan.UsesCode = code != null;
                 plan.Args.Add("-SecurityCode=" + (code ?? "none"));
                 ModWarnings(plan, account, mods, code != null, false);

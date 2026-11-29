@@ -1241,6 +1241,11 @@ namespace SandstormModLauncher.Services
                     var plain = ServerPlanner.Build(match, set, inst, db, "");
                     if (!plain.Args.Contains("-Mods") || !plain.Args.Contains("-SecurityCode=none") || plain.UsesCode || !plain.ModsOn) fail("mods on without a code: " + plain.CommandLine);
                     set.ServerModioCode = " 12345 ";
+                    set.ServerModsEnabled = false;
+                    var offWithCode = ServerPlanner.Build(match, set, inst, db, "");
+                    if (offWithCode.UsesCode || !offWithCode.Warnings.Any(w => w.Contains("Load mods on the server")))
+                        fail("a waiting code with server mods off is not explained");
+                    set.ServerModsEnabled = true;
                     var coded = ServerPlanner.Build(match, set, inst, db, "");
                     if (!coded.Args.Contains("-SecurityCode=12345") || !coded.UsesCode) fail("mods on with a code: " + coded.CommandLine);
                     if (coded.ShownCommandLine.Contains("12345")) fail("the shown command line has the security code: " + coded.ShownCommandLine);
@@ -1272,6 +1277,31 @@ namespace SandstormModLauncher.Services
                     if (System.IO.File.ReadAllText(System.IO.Path.Combine(lists, "Mods.txt")) != "150867\r\n") fail("starting the server changed Mods.txt");
                     string gus = System.IO.File.ReadAllText(System.IO.Path.Combine(cfg, "GameUserSettings.ini"));
                     if (gus.Contains("ModKit") || gus.Contains("AccessToken") || !gus.Contains("bUseVSync=False")) fail("the old token section was not taken out cleanly:\n" + gus);
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(inst.LogPath));
+                    System.IO.File.WriteAllLines(inst.LogPath, new[]
+                    {
+                        "Log file open",
+                        "LogModioGame: ModSubsystem: mod.io initialization complete",
+                        "LogModioGame: ModSubsystem: User authentication failed with error: 11014, message PRIVATE-SERVER-AUTH-TEXT",
+                        "LogOnlineSession: Warning: Empty session setting ModList",
+                    });
+                    var oldSettings = (state.Settings.ServerDirOverride, state.Settings.ServerModsEnabled, state.Settings.ServerRemote);
+                    try
+                    {
+                        state.Settings.ServerDirOverride = fakeServer;
+                        state.Settings.ServerModsEnabled = true;
+                        state.Settings.ServerRemote = false;
+                        DebugReport.BuildPublic("server mod.io", state, null, out _, out var report);
+                        if (!report.Contains("== dedicated server mod.io") || !report.Contains("Authentication rejected: True") ||
+                            !report.Contains("Authentication error code: 11014") ||
+                            !report.Contains("empty session mod list: True") || report.Contains("PRIVATE-SERVER-AUTH-TEXT"))
+                            fail("public reports do not give safe server mod.io diagnostics");
+                    }
+                    finally
+                    {
+                        (state.Settings.ServerDirOverride, state.Settings.ServerModsEnabled, state.Settings.ServerRemote) = oldSettings;
+                        System.IO.File.Delete(inst.LogPath);
+                    }
                     foreach (var f in System.IO.Directory.GetFiles(cfg)) System.IO.File.Delete(f);
                     System.IO.File.Delete(System.IO.Path.Combine(lists, "Mods.txt"));
                 }
