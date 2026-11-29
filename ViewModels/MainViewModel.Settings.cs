@@ -531,7 +531,13 @@ namespace SandstormModLauncher.ViewModels
 
         private void SendShare()
         {
-            try { Clipboard.SetDataObject(shareFull, true); } catch (Exception ex) { AppLog.Warn("Clipboard: " + ex.Message); }
+            try { Clipboard.SetDataObject(shareFull, true); }
+            catch (Exception ex)
+            {
+                AppLog.Warn("Clipboard: " + ex.Message);
+                ShowToast(F("Could not copy: {0}", ex.Message));
+                return;
+            }
             Open(DebugReport.IssueUrl(ReportNote, shareShort));
             AppLog.Info("Problem report opened as a GitHub issue form (" + shareShort.Length + " + " + shareFull.Length + " chars)");
             ShareReportOpen = false;

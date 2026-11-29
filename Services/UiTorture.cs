@@ -212,6 +212,27 @@ namespace SandstormModLauncher.Services
             var db = state.Rules;
             bindings.Lines.Clear();
 
+            {
+                step = "About problem report";
+                var settingsPage = new Views.Pages.SettingsPage { DataContext = vm };
+                var reportLink = settingsPage.FindName("reportProblemLink") as Button;
+                if (reportLink?.Command != vm.PrepareShareCommand) Fail("About does not open the report preview");
+                else
+                {
+                    const string marker = "About problem report fixture log";
+                    const string note = "Report preview fixture";
+                    AppLog.Info(marker);
+                    vm.ReportNote = note;
+                    await Do(reportLink.Command, reportLink.CommandParameter);
+                    for (int k = 0; k < 100 && !vm.ShareReportOpen; k++) await Task.Delay(25);
+                    if (!vm.ShareReportOpen || !vm.ShareReportText.Contains(marker) ||
+                        !vm.ShareReportText.Contains(note) || !vm.SendShareCommand.CanExecute(null))
+                        Fail("About did not prepare the note and launcher log for GitHub");
+                    vm.CancelShareCommand.Execute(null);
+                    vm.ReportNote = "";
+                }
+            }
+
             // Fixed first: the custom map in use is deleted after the setup was saved on it. The screen falls back to
             // another map, and the bar has to say the setup changed (it did not, 2026-09-29).
             {

@@ -369,8 +369,8 @@
                                         CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher" />
                                 <Button Style="{StaticResource LinkButton}" Content="Releases" Margin="0,0,16,4" Command="{Binding OpenUrlCommand}"
                                         CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher/releases" />
-                                <Button Style="{StaticResource LinkButton}" Content="Report a problem" Margin="0,0,16,4" Command="{Binding OpenUrlCommand}"
-                                        CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher/issues" />
+                                <Button x:Name="reportProblemLink" Style="{StaticResource LinkButton}" Content="Report a problem" Margin="0,0,16,4"
+                                        Command="{Binding PrepareShareCommand}" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>

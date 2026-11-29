@@ -1,3 +1,7 @@
+**1.17.2**
+
+- Report a problem in About now opens the report preview. Posting to GitHub fills in the issue form and copies the cleaned logs for pasting.
+
 **1.17.1**
 
 - The updater and project links now use the current GitHub account. If you are on an older build, close the launcher and install this ZIP once. Later releases can update from inside the app again.
