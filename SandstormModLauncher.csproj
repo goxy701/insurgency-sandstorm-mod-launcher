@@ -9,15 +9,15 @@
     <RootNamespace>SandstormModLauncher</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.17.0</Version>
-    <FileVersion>1.17.0.0</FileVersion>
+    <Version>1.17.1</Version>
+    <FileVersion>1.17.1.0</FileVersion>
     <Product>Sandstorm Local, Server &amp; Mod Manager</Product>
     <AssemblyTitle>Sandstorm Local, Server &amp; Mod Manager</AssemblyTitle>
     <Description>Local play launcher with mods and mutators for Insurgency: Sandstorm</Description>
-    <Authors>goranbalsic</Authors>
-    <Company>goranbalsic</Company>
-    <Copyright>Copyright (c) 2026 goranbalsic. Open source for non-commercial use (PolyForm Noncommercial 1.0.0). Not affiliated with New World Interactive or Focus Entertainment.</Copyright>
-    <RepositoryUrl>https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher</RepositoryUrl>
+    <Authors>goxy701</Authors>
+    <Company>goxy701</Company>
+    <Copyright>Copyright (c) 2026 goxy701. Open source for non-commercial use (PolyForm Noncommercial 1.0.0). Not affiliated with New World Interactive or Focus Entertainment.</Copyright>
+    <RepositoryUrl>https://github.com/goxy701/insurgency-sandstorm-mod-launcher</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>

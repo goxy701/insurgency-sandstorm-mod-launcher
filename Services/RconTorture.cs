@@ -597,12 +597,16 @@ namespace SandstormModLauncher.Services
         /// <summary>The player's own start command: program and arguments, and where the launcher's options go.</summary>
         private static void StartCommandChecks(Action<string> fail)
         {
-            // The updater takes release files from this project under its current and its new name (a renamed repository
-            // hands out the new address), and nothing from anywhere else.
-            foreach (var (owner, ok) in new[] { (Updater.Repo, true), (Updater.NewRepo, true), ("someone/else", false), ("goranbalsic/insurgency-sandstorm-mod-launcher-evil", false) })
+            foreach (var (owner, assetTag, ok) in new[]
+            {
+                ("goxy701/insurgency-sandstorm-mod-launcher", "v9.0.0", true),
+                ("goranbalsic/insurgency-sandstorm-mod-launcher", "v9.0.0", false),
+                ("goxy701/insurgency-sandstorm-local-server-mod-manager", "v9.0.0", false),
+                ("goxy701/insurgency-sandstorm-mod-launcher", "v8.0.0", false),
+            })
             {
                 string json = "{\"tag_name\":\"v9.0.0\",\"html_url\":\"x\",\"assets\":[{\"name\":\"SandstormModLauncher-v9.0.0.zip\",\"browser_download_url\":\"https://github.com/" + owner
-                              + "/releases/download/v9.0.0/SandstormModLauncher-v9.0.0.zip\"},{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://github.com/" + owner + "/releases/download/v9.0.0/SHA256SUMS.txt\"}]}";
+                              + "/releases/download/" + assetTag + "/SandstormModLauncher-v9.0.0.zip\"},{\"name\":\"SHA256SUMS.txt\",\"browser_download_url\":\"https://github.com/" + owner + "/releases/download/" + assetTag + "/SHA256SUMS.txt\"}]}";
                 var info = Updater.Parse(json);
                 if ((info.ZipUrl != null) != ok || (info.SumsUrl != null) != ok) fail("updater: release files from " + owner + (ok ? " were not taken" : " were taken"));
             }

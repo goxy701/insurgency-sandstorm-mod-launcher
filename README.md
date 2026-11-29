@@ -2,8 +2,8 @@
 
 Set up an Insurgency: Sandstorm match once (map, bots, rules, mutators) and play it offline or run it on a dedicated server. You don't type console commands.
 
-[![Build](https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/actions/workflows/build.yml/badge.svg)](https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/goranbalsic/insurgency-sandstorm-mod-launcher)](https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/releases/latest)
+[![Build](https://github.com/goxy701/insurgency-sandstorm-mod-launcher/actions/workflows/build.yml/badge.svg)](https://github.com/goxy701/insurgency-sandstorm-mod-launcher/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/goxy701/insurgency-sandstorm-mod-launcher)](https://github.com/goxy701/insurgency-sandstorm-mod-launcher/releases/latest)
 [![License: open source, non-commercial](https://img.shields.io/badge/license-open%20source%2C%20non--commercial-blue.svg)](LICENSE)
 
 ![Play page](docs/screenshots/play.png)
@@ -27,7 +27,9 @@ Set up an Insurgency: Sandstorm match once (map, bots, rules, mutators) and play
 
 ## Download
 
-Zip from [Releases](https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/releases/latest), extract, run `SandstormModLauncher.exe`. No installer, no admin rights. It updates itself.
+Zip from [Releases](https://github.com/goxy701/insurgency-sandstorm-mod-launcher/releases/latest), extract, run `SandstormModLauncher.exe`. No installer, no admin rights. It updates itself.
+
+If you are on v1.17.0 or earlier, close the launcher and extract the latest ZIP into your launcher folder once to restore automatic updates.
 
 Needs Windows 10/11, Insurgency: Sandstorm and .NET Framework 4.8 (in Windows 10 1903+).
 
@@ -89,12 +91,12 @@ The exe isn't code-signed, so SmartScreen may warn (More info > Run anyway). Ver
 
 ```powershell
 Get-FileHash .\SandstormModLauncher-vX.Y.Z.zip -Algorithm SHA256
-gh attestation verify .\SandstormModLauncher-vX.Y.Z.zip --repo goranbalsic/insurgency-sandstorm-mod-launcher
+gh attestation verify .\SandstormModLauncher-vX.Y.Z.zip --repo goxy701/insurgency-sandstorm-mod-launcher
 ```
 
 ## Troubleshooting
 
-Settings > "Something went wrong?" saves a report to `%APPDATA%\SandstormModLauncher\logs\reports` (no user names, IDs, IPs or screenshots). "Send a report..." shows it first; "Post it on GitHub instead" opens the [issue form](https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/issues/new?template=problem-report.yml) filled in.
+Settings > "Something went wrong?" saves a report to `%APPDATA%\SandstormModLauncher\logs\reports` (no user names, IDs, IPs or screenshots). "Send a report..." shows it first; "Post it on GitHub instead" opens the [issue form](https://github.com/goxy701/insurgency-sandstorm-mod-launcher/issues/new?template=problem-report.yml) filled in.
 
 "Access to the path is denied" on `Game.ini`: another program has it open or the folder is protected.
 

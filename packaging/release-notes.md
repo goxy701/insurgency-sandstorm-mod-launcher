@@ -1,3 +1,7 @@
+**1.17.1**
+
+- The updater and project links now use the current GitHub account. If you are on an older build, close the launcher and install this ZIP once. Later releases can update from inside the app again.
+
 **1.17.0**
 
 - New look for the whole launcher: graphite surfaces, hairline lines and one amber colour that only marks what is selected, running or about to act. The old black-and-orange boxes are gone.

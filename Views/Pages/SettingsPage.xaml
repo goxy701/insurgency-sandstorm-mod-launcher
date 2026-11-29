@@ -366,11 +366,11 @@
                             <TextBlock Text="{Binding AutoUpdateHint, Mode=OneWay}" Style="{StaticResource Mute}" Margin="0,4,0,0" />
                             <WrapPanel Margin="0,10,0,0">
                                 <Button Style="{StaticResource LinkButton}" Content="Source code" Margin="0,0,16,4" Command="{Binding OpenUrlCommand}"
-                                        CommandParameter="https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher" />
+                                        CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher" />
                                 <Button Style="{StaticResource LinkButton}" Content="Releases" Margin="0,0,16,4" Command="{Binding OpenUrlCommand}"
-                                        CommandParameter="https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/releases" />
+                                        CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher/releases" />
                                 <Button Style="{StaticResource LinkButton}" Content="Report a problem" Margin="0,0,16,4" Command="{Binding OpenUrlCommand}"
-                                        CommandParameter="https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher/issues" />
+                                        CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher/issues" />
                             </WrapPanel>
                         </StackPanel>
                     </Border>

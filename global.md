@@ -87,7 +87,7 @@ Still open, by design or too large for a patch:
 
 ## Environment here
 - Windows, .NET SDK 10 installed; project targets `net48`.
-- GitHub CLI `gh` authenticated as `goranbalsic` (repo admin). Added to user PATH.
+- GitHub CLI `gh` authenticated as `goxy701` (repo admin). Added to user PATH.
 - OpenCode plugin `@dietrichgebert/ponytail` installed globally (`~/.config/opencode/opencode.json`),
   skills: `ponytail`, `ponytail-review`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`.
   Keep the "smallest complete change" discipline; never cut validation, security or error handling.

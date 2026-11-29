@@ -54,7 +54,7 @@ Settings > "Remove launcher rules from Game.ini", then delete this folder and
 %APPDATA%\SandstormModLauncher.
 
 
-Source and issues: https://github.com/goranbalsic/insurgency-sandstorm-mod-launcher
+Source and issues: https://github.com/goxy701/insurgency-sandstorm-mod-launcher
 
 License: open source for non-commercial use, PolyForm Noncommercial 1.0.0, see
 LICENSE.txt. The Oswald font is under the SIL Open Font License,
