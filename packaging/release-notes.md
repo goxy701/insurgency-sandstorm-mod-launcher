@@ -1,3 +1,7 @@
+**1.17.5**
+
+- Added GitHub and Ko-fi shortcuts above the version number.
+
 **1.17.4**
 
 - Added the Ko-fi cup in Settings → About. The version number checks for launcher updates.
