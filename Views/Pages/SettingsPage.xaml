@@ -372,6 +372,11 @@
                                         CommandParameter="https://github.com/goxy701/insurgency-sandstorm-mod-launcher/releases" />
                                 <Button x:Name="reportProblemLink" Style="{StaticResource LinkButton}" Content="Report a problem" Margin="0,0,16,4"
                                         Command="{Binding PrepareShareCommand}" />
+                                <Button x:Name="supportKoFiLink" Style="{StaticResource GhostButton}" Padding="6,2" Margin="0,0,10,4"
+                                        Command="{Binding OpenUrlCommand}" CommandParameter="https://ko-fi.com/goranbalsic"
+                                        ToolTip="Support on Ko-fi" AutomationProperties.Name="Support on Ko-fi">
+                                    <Image Source="/Assets/kofi.png" Width="20" Height="16" Stretch="Uniform" />
+                                </Button>
                             </WrapPanel>
                         </StackPanel>
                     </Border>

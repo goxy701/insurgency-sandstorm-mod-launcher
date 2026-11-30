@@ -243,6 +243,10 @@ namespace SandstormModLauncher.Services
                 var download = win.updateAvailableButton;
                 if (version.Command != vm.CheckUpdatesCommand || download.Visibility != Visibility.Collapsed)
                     Fail("incorrect initial update controls");
+                var support = win.settingsPage.supportKoFiLink;
+                if (support.Command != vm.OpenUrlCommand || (string)support.CommandParameter != "https://ko-fi.com/goranbalsic" ||
+                    !(support.Content is System.Windows.Controls.Image icon) || icon.Source == null)
+                    Fail("missing Ko-fi icon or support link");
 
                 var newer = new UpdateInfo { Version = new Version(9, 8, 7), Tag = "v9.8.7" };
                 // The skipped-tag path offers the manual download even in an official build.

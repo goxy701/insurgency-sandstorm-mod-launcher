@@ -9,8 +9,8 @@
     <RootNamespace>SandstormModLauncher</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.17.3</Version>
-    <FileVersion>1.17.3.0</FileVersion>
+    <Version>1.17.4</Version>
+    <FileVersion>1.17.4.0</FileVersion>
     <Product>Sandstorm Local, Server &amp; Mod Manager</Product>
     <AssemblyTitle>Sandstorm Local, Server &amp; Mod Manager</AssemblyTitle>
     <Description>Local play launcher with mods and mutators for Insurgency: Sandstorm</Description>
@@ -50,6 +50,7 @@
     <Resource Include="Assets\Oswald.ttf" />
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\kofi.png" />
     <EmbeddedResource Include="Resources\GameRules.json" />
     <EmbeddedResource Include="Resources\Languages\*.csv" />
   </ItemGroup>

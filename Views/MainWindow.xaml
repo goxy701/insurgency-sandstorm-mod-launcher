@@ -165,7 +165,7 @@
                                 <TextBlock x:Name="updateAvailableLabel" Text="Update available" TextWrapping="Wrap" TextAlignment="Center" />
                             </Button>
                             <Button x:Name="versionButton" HorizontalAlignment="Center" FontSize="11" Content="{Binding AppVersion}" Command="{Binding CheckUpdatesCommand}"
-                                    ToolTip="{Binding CheckUpdateTip}">
+                                    ToolTip="{Binding CheckUpdateTip}" AutomationProperties.HelpText="{Binding CheckUpdateTip}">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource LinkButton}">
                                         <Setter Property="Foreground" Value="{StaticResource TextMute}" />

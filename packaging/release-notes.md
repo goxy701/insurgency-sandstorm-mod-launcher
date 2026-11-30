@@ -1,3 +1,7 @@
+**1.17.4**
+
+- Added the Ko-fi cup in Settings → About. The version number checks for launcher updates.
+
 **1.17.3**
 
 - Local Checkpoint has a timed respawn setup in Play → Rules. The wave count and delay can be adjusted under Respawning.
