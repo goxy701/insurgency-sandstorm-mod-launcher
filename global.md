@@ -70,9 +70,8 @@ heading (page header = H1 + one muted line). Pictures to check a layout change:
 - Bump `<Version>`/`<FileVersion>` in the csproj, add a section to `packaging/release-notes.md`, push to `main`
   (or tag `vX.Y.Z`). Only `-p:OfficialBuild=true` builds self-update.
 - Publish each GitHub release on mod.io. Upload the same verified ZIP for Windows and wait for the file scan.
-  Mark the previous Windows file retired in its changelog and keep it in the file history. Set the new file active
-  after editing the old changelog, since mod.io can reactivate a file when it is edited. Update the listing's release
-  note and verify the public download against GitHub's SHA-256.
+  Keep file changelogs blank and put release notes on GitHub. Set the new Windows file active, keep previous files
+  in the file history, and verify the public download against GitHub's SHA-256.
   [Sandstorm mod.io listing](https://mod.io/g/insurgencysandstorm/m/mod-launcher-and-scenario-editor)
 
 ## Known risks / open items (audit 2026-10-25)
